@@ -167,18 +167,22 @@ def leaf(cx, cy, length, width, deg, c=LEAF):
     stroke([(cx + 6 * ca, cy + 6 * sa), tip], 4, LEAF_DARK)
 
 
-def paw_print(cx, cy, deg, scale=1.0):
+def paw_print(cx, cy, deg):
+    """One unmistakable print: a wide pad and four toe beans held
+    clear of it and of each other by bare floor, so the silhouette
+    can never be mistaken for a soil clod.  Toes point along -y in
+    local space, rotated by deg toward the cat."""
     a = math.radians(deg)
     ca, sa = math.cos(a), math.sin(a)
 
-    def place(dx, dy, rx, ry):
-        rellipse(cx + (dx * ca - dy * sa) * scale,
-                 cy + (dx * sa + dy * ca) * scale,
-                 rx * scale, ry * scale, deg, SOIL)
+    def place(dx, dy, rx, ry, splay=0):
+        rellipse(cx + dx * ca - dy * sa, cy + dx * sa + dy * ca,
+                 rx, ry, deg + splay, SOIL)
 
-    place(0, 10, 20, 17)                      # pad
-    for dx, dy in ((-18, -6), (-6, -13), (6, -13), (18, -6)):
-        place(dx, dy, 9, 11)                  # toe beans, touching pad
+    place(0, 10, 26, 20)                      # main pad
+    for dx, dy, splay in ((-34, -27, -20), (-11, -36, -7),
+                          (11, -36, 7), (34, -27, 20)):
+        place(dx, dy, 9, 13.5, splay)         # four separated beans
 
 
 # ---------------------------------------------------------------- scene
@@ -214,13 +218,9 @@ def soil_and_mess():
         ellipse(cx, cy, rx, ry, c)
     leaf(724, 826, 78, 21, 158)
     leaf(838, 772, 70, 19, 28)
-    # loose clods flung outward onto the pale floor
-    for cx, cy, r in ((584, 700, 12), (566, 790, 10), (606, 936, 12),
-                      (712, 948, 10), (958, 902, 12), (596, 632, 9)):
-        ellipse(cx, cy, r, r * 0.75, SOIL)
-    # broken terracotta shards scattered outward
-    shape_poly([(596, 906), (660, 880), (674, 924), (620, 946)], POT, 6)
-    shape_poly([(884, 912), (950, 884), (962, 928), (904, 946)], POT_LIGHT, 6)
+    # No loose clods and no shards on the bare floor: the soil
+    # spill carries the mess, and the only dark marks out there
+    # are the paw prints, which must read as prints alone.
 
 
 def plant_and_pot():
@@ -247,12 +247,13 @@ def plant_and_pot():
 
 
 def cat():
-    # Tail curled neatly around the base, in front.
-    tail = bez((150, 806), (170, 916), (400, 928)) + \
-        bez((400, 928), (522, 932), (540, 884))[1:]
+    # Tail curled around the left of the base, tip tucked flat
+    # under the front paws -- no upturned stub on the pot side.
+    tail = bez((150, 806), (162, 908), (300, 930)) + \
+        bez((300, 930), (348, 934), (384, 930))[1:]
     stroke(tail, 62, INK)
     stroke(tail, 48, CAT)
-    for t in (0.18, 0.38, 0.58, 0.78):        # tail stripes
+    for t in (0.16, 0.36, 0.56, 0.76):        # tail stripes
         i = int(t * (len(tail) - 1))
         x, y = tail[i]
         stroke([(x - 4, y - 22), (x + 6, y + 22)], 13, CAT_DARK)
@@ -266,11 +267,8 @@ def cat():
         stroke(pts, 15, CAT_DARK)
     # Puffed cream chest.
     shape_ellipse(322, 646, 138, 196, CREAM, 6)
-    # Hind feet merged at the base, toes forward.
-    for cx in (186, 458):
-        shape_ellipse(cx, 888, 60, 36, CAT, 7)
-        for dx in (-28, 0, 28):
-            stroke([(cx + dx, 872), (cx + dx, 902)], 6, INK)
+    # Hind feet tucked behind the sitting mass: only the two front
+    # paws read at the bottom of the cat.
     # Both front legs straight, side by side, rounded at the shoulder;
     # the pot-side leg is dirt-caked from toes to wrist.
     for cx, dirty in ((262, False), (382, True)):
@@ -283,7 +281,10 @@ def cat():
         else:
             stroke([(cx - 30, 702), (cx + 30, 702)], 12, CAT_DARK)
             stroke([(cx - 32, 776), (cx + 32, 776)], 12, CAT_DARK)
-        # paw with toes forward
+        # paw with toes forward; the dirt-caked paw gets a thin
+        # pale halo so its dark mass never merges with the soil
+        if dirty:
+            ellipse(cx, 868, 61, 45, CREAM)
         shape_ellipse(cx, 868, 52, 36, SOIL if dirty else CREAM, 7)
         for dx in (-26, 0, 26):
             stroke([(cx + dx, 848), (cx + dx, 886)], 6,
@@ -338,12 +339,14 @@ def render():
     soil_and_mess()
     plant_and_pot()
     cat()
-    # Muddy paw prints in the foreground, trailing from the spill
-    # across the bare floor to just in front of the dirt-caked paw.
-    paw_print(610, 792, -94, 1.0)
-    paw_print(600, 868, -86, 1.0)
-    paw_print(536, 928, -80, 1.0)
-    paw_print(456, 960, -92, 0.95)
+    # Three muddy paw prints, evenly spaced in one foreground row
+    # from the soil edge across bare floor to just below the
+    # dirt-caked paw.  Near-upright, toes tipped toward the cat,
+    # so each pad-and-beans silhouette reads even at thumbnail
+    # size instead of dissolving into a dotted diagonal.
+    paw_print(612, 934, -20)
+    paw_print(530, 952, -20)
+    paw_print(448, 960, -20)
 
 
 def png_bytes():

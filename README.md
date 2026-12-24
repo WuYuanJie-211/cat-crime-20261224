@@ -10,8 +10,8 @@ beside the big terracotta flowerpot it has clearly just knocked over.
 The evidence gives it away — a leaf stuck flat on its head, soil
 smudged on its cheek, one front paw caked in dirt to the wrist, and
 muddy paw prints trailing across the pale floor from the near-black
-soil spill straight back to that paw. Broken pot shards and a flopped
-leaf spray complete the scene. No captions, lettering or speech
+soil spill straight back to that paw, with a flopped leaf spray
+spilling from the pot mouth. No captions, lettering or speech
 bubbles anywhere.
 
 ## Run
@@ -31,7 +31,7 @@ to `./entry.png` in the current directory.
 ellipses, rotated ellipses, thick strokes and pointed leaf shapes)
 plus a minimal PNG encoder built on `zlib` and `struct`. The scene is
 composed back to front — cream wall and pale teal floor, the wide
-near-black soil fan with clods, shards and stray leaves, the
+near-black soil fan with clods and stray leaves, the
 overturned pot with its flopped leaf spray, the cat, and finally the
 muddy paw-print trail in the foreground — with big flat shapes and
 thick outlines so the joke still reads at thumbnail size. Output is
